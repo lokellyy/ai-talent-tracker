@@ -72,6 +72,12 @@ entity_aliases:
     Facebook AI Research: Meta AI
 
 signal_rules:
+  # With the LLM on, a move is scored from its extracted title and companies:
+  #   new title has a high_titles word: +2   new title has a low_titles word: -2
+  #   each company (old or new) in high_companies: +1   founded a company: +2
+  # 3 or more is high signal, 1 or 2 is medium, below that is low.
+  # With --no-llm the same lists are matched against the article text instead.
+
   # These title keywords mark a move as HIGH SIGNAL (senior/founding roles)
   high_titles:
     - VP

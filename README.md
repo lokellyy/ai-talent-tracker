@@ -9,7 +9,7 @@ Built for venture investors: when senior researchers leave a lab, it often comes
 - Searches the news (DuckDuckGo) using the queries in `config.yaml`
 - Asks Claude to read each likely story and pull out who moved, from where, to where, and their new title. Stories that are not a real move are dropped.
 - Without an API key, `--no-llm` falls back to keyword rules
-- Scores each move high, medium, or low based on title and company rules
+- Scores each move high, medium, or low from the person's new title, the companies on both sides, and whether they founded something. The rules live in `config.yaml`
 - Writes one Markdown note per move into `Notes/`, with no duplicates. Each note links the person and both companies, for example `[[Person - Jane Doe]] moved from [[Company - OpenAI]] to [[Company - Anthropic]]`
 - Creates a Person and Company note the first time it sees a name. If the note already exists, it adds one line under a `## Moves` heading and leaves the rest of your writing alone
 - Builds a weekly briefing in `Notes/Briefings/`

@@ -8,7 +8,7 @@ import sys
 from .briefing import build_briefing
 from .config import load_config, notes_dir
 from .extract import ExtractionError, extract_move, is_confident_move, llm_settings, make_client
-from .filter import article_text, is_talent_move, score_signal
+from .filter import article_text, is_talent_move, score_move, score_signal
 from .notes import SIGNAL_EMOJI, SeenUrls, create_move_note
 from .search import search_articles
 
@@ -78,7 +78,7 @@ def run_search(config: dict, use_llm: bool = True, client=None) -> int:
                 rejected_urls.add(url)
                 continue
 
-        signal = score_signal(text, config)
+        signal = score_move(extraction, config) if extraction else score_signal(text, config)
         try:
             path = create_move_note(article, signal, notes, seen, extraction=extraction, config=config)
             if path:
