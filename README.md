@@ -55,9 +55,30 @@ In `--no-llm` mode the tracker does not know who moved, so the Move note is name
 
 If the news uses different names for one company (say "DeepMind" and "Google DeepMind"), add them under `entity_aliases` in `config.yaml` so they share one note.
 
+## Development
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+pytest
+```
+
+The tests mock the news search and the Claude API, so they run offline and do not need an API key. They write to temporary folders and never touch `Notes/`.
+
+Code layout:
+
+| File | What it does |
+|---|---|
+| `tracker/search.py` | Runs the DuckDuckGo searches and removes duplicate results |
+| `tracker/filter.py` | Keyword pre-filter and signal scoring |
+| `tracker/extract.py` | Asks Claude who moved, from where, to where |
+| `tracker/notes.py` | Writes Move, Person, and Company notes; date parsing; seen URL index |
+| `tracker/briefing.py` | Builds the briefing |
+| `tracker/cli.py` | Command line options |
+| `scripts/tracker.py` | Small wrapper so `python scripts/tracker.py` works |
+
 ## Roadmap
 
-- Tests and a scheduled weekly run
+- A scheduled weekly run
 - Export to CSV or a simple dashboard for people who do not use Obsidian
 
 ## Tech
