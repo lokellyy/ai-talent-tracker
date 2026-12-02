@@ -60,6 +60,10 @@ watchlist:
     - Imbue
     - Adept
 
+briefing:
+  # How many weeks back the briefing covers (counting this week).
+  weeks: 4
+
 entity_aliases:
   # Different names for the same company, so they share one Company note.
   # Left side: a name that shows up in the news. Right side: the note name to use.

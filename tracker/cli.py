@@ -115,7 +115,8 @@ def main(argv: list[str] | None = None) -> int:
     notes = notes_dir(config)
 
     if args.briefing:
-        path = build_briefing(notes)
+        weeks = int((config.get("briefing") or {}).get("weeks", 4))
+        path = build_briefing(notes, weeks=weeks)
         print(f"\n✅  Briefing saved:  {path.relative_to(notes.parent)}\n")
         return 0
 

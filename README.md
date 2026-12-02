@@ -12,7 +12,7 @@ Built for venture investors: when senior researchers leave a lab, it often comes
 - Scores each move high, medium, or low from the person's new title, the companies on both sides, and whether they founded something. The rules live in `config.yaml`
 - Writes one Markdown note per move into `Notes/`, with no duplicates. Each note links the person and both companies, for example `[[Person - Jane Doe]] moved from [[Company - OpenAI]] to [[Company - Anthropic]]`
 - Creates a Person and Company note the first time it sees a name. If the note already exists, it adds one line under a `## Moves` heading and leaves the rest of your writing alone
-- Builds a weekly briefing in `Notes/Briefings/`
+- Builds a briefing in `Notes/Briefings/` covering the last few weeks: high signal moves, a table of which companies gained and lost people, new companies founded, and how many moves happened each week
 
 ## Quick start
 
@@ -36,6 +36,7 @@ Everything lives in `config.yaml`:
 - `search.queries`: what to search for
 - `watchlist.companies`: companies that always count
 - `llm`: turn Claude on or off, pick the model (default `claude-sonnet-5-5`), and set the minimum confidence
+- `briefing.weeks`: how many weeks the briefing covers
 - `entity_aliases`: other names for the same company
 - `signal_rules`: which titles and companies mean high or low signal
 
