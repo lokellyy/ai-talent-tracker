@@ -107,3 +107,34 @@ def test_wrapper_script_runs():
         capture_output=True, text=True, check=True,
     )
     assert "--no-llm" in out.stdout
+
+
+def test_since_skips_old_articles(run, config, scripted_client, capsys):
+    assert run("--since", "2026-11-24", client=scripted_client) == 0
+    names = notes_in(config)
+    assert "Move - 2026-11-25 - Sam Roe - founds Acme AI (ex-Google DeepMind).md" in names
+    assert not any("Jane Doe" in n for n in names)
+    assert "older than 2026-11-24 skipped" in capsys.readouterr().out
+
+
+def test_since_rejects_bad_dates(run):
+    with pytest.raises(SystemExit):
+        run("--since", "last week")
+
+
+def test_csv_export(run, config, scripted_client, tmp_path):
+    import csv
+
+    run(client=scripted_client)
+    out = tmp_path / "out" / "moves.csv"
+    assert run("--csv", str(out)) == 0
+    rows = list(csv.DictReader(out.open(encoding="utf-8")))
+    assert [(r["date"], r["person"], r["from_company"], r["to_company"], r["move_type"]) for r in rows] == [
+        ("2026-11-25", "Sam Roe", "Google DeepMind", "Acme AI", "founded"),
+        ("2026-11-19", "Jane Doe", "OpenAI", "Anthropic", "joined"),
+    ]
+    assert rows[1]["source"] == "https://example.com/jane"
+    assert rows[1]["new_title"] == "Head of Research"
+
+    assert run("--csv", str(out), "--since", "2026-11-20") == 0
+    assert len(list(csv.DictReader(out.open(encoding="utf-8")))) == 1

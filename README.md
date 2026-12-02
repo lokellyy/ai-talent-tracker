@@ -29,6 +29,19 @@ Your key stays in `.env`, which git ignores. Never put it in `config.yaml`.
 
 Then open this folder in Obsidian ("Open folder as vault") and switch to Graph View.
 
+More options:
+
+```bash
+python scripts/tracker.py --since 2026-11-01            # skip articles older than this date
+python scripts/tracker.py --briefing --since 2026-01-01 # briefing for a longer period
+python scripts/tracker.py --csv                         # export every move to moves.csv
+python scripts/tracker.py --csv data/moves.csv          # or to a path you choose
+```
+
+## Weekly run on GitHub
+
+`.github/workflows/weekly.yml` runs the tracker every Monday, writes the briefing, and commits any new notes back to the repo. To use Claude there, add your key as a repository secret named `ANTHROPIC_API_KEY` (Settings, then Secrets and variables, then Actions). Without the secret it runs in `--no-llm` mode. You can also start it by hand from the Actions tab, or delete the file if you do not want it.
+
 ## Customize
 
 Everything lives in `config.yaml`:
@@ -73,13 +86,14 @@ Code layout:
 | `tracker/extract.py` | Asks Claude who moved, from where, to where |
 | `tracker/notes.py` | Writes Move, Person, and Company notes; date parsing; seen URL index |
 | `tracker/briefing.py` | Builds the briefing |
+| `tracker/export.py` | CSV export |
 | `tracker/cli.py` | Command line options |
 | `scripts/tracker.py` | Small wrapper so `python scripts/tracker.py` works |
 
 ## Roadmap
 
-- A scheduled weekly run
-- Export to CSV or a simple dashboard for people who do not use Obsidian
+- A simple dashboard for people who do not use Obsidian
+- Tag each move with a research domain (safety, robotics, and so on) so the Domain notes fill in too
 
 ## Tech
 

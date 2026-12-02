@@ -4,18 +4,21 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date
+from pathlib import Path
 
 from .briefing import build_briefing
 from .config import load_config, notes_dir
+from .export import export_csv
 from .extract import ExtractionError, extract_move, is_confident_move, llm_settings, make_client
 from .filter import article_text, is_talent_move, score_move, score_signal
-from .notes import SIGNAL_EMOJI, SeenUrls, create_move_note
+from .notes import SIGNAL_EMOJI, SeenUrls, create_move_note, parse_date
 from .search import search_articles
 
 MAX_LLM_ERRORS_IN_A_ROW = 3
 
 
-def run_search(config: dict, use_llm: bool = True, client=None) -> int:
+def run_search(config: dict, use_llm: bool = True, client=None, since: date | None = None) -> int:
     queries = config.get("search", {}).get("queries", [])
     if not queries:
         print("❌  No queries found in config.yaml → search.queries")
@@ -45,6 +48,12 @@ def run_search(config: dict, use_llm: bool = True, client=None) -> int:
         print("⚠️   No articles returned from search.")
         print("    Try running again. DuckDuckGo occasionally rate-limits requests.\n")
         return 0
+
+    if since:
+        before = len(articles)
+        # Articles with no usable date are kept; parse_date falls back to today for them.
+        articles = [a for a in articles if parse_date(a.get("date") or a.get("published")) >= since]
+        print(f"📅  {before - len(articles)} articles older than {since.isoformat()} skipped\n")
 
     seen = SeenUrls(notes)
     rejected_urls = SeenUrls(notes, "rejected_urls.txt", rebuild=False)
@@ -102,11 +111,23 @@ def build_parser() -> argparse.ArgumentParser:
         description="AI Talent Tracker: who's moving where in AI",
     )
     parser.add_argument("--briefing", action="store_true",
-                        help="write a weekly briefing note from all tracked moves")
+                        help="write a briefing note covering the last few weeks (see briefing.weeks)")
     parser.add_argument("--no-llm", action="store_true",
                         help="skip Claude and use keyword rules only (no API key needed)")
+    parser.add_argument("--since", type=_iso_date, metavar="YYYY-MM-DD",
+                        help="only keep articles from this date on; with --briefing or --csv, "
+                             "only include moves from this date on")
+    parser.add_argument("--csv", nargs="?", const="moves.csv", metavar="PATH",
+                        help="export all Move notes to a CSV file (default: moves.csv)")
     parser.add_argument("--config", help="path to a config file (default: config.yaml)")
     return parser
+
+
+def _iso_date(value: str) -> date:
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a date in YYYY-MM-DD form: {value!r}") from None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -114,14 +135,19 @@ def main(argv: list[str] | None = None) -> int:
     config = load_config(args.config)
     notes = notes_dir(config)
 
-    if args.briefing:
-        weeks = int((config.get("briefing") or {}).get("weeks", 4))
-        path = build_briefing(notes, weeks=weeks)
-        print(f"\n✅  Briefing saved:  {path.relative_to(notes.parent)}\n")
+    if args.briefing or args.csv:
+        if args.briefing:
+            weeks = int((config.get("briefing") or {}).get("weeks", 4))
+            path = build_briefing(notes, weeks=weeks, since=args.since)
+            print(f"\n✅  Briefing saved:  {path}\n")
+        if args.csv:
+            out = Path(args.csv)
+            count = export_csv(notes, out, since=args.since)
+            print(f"\n✅  {count} moves exported to {out}\n")
         return 0
 
     use_llm = not args.no_llm and (config.get("llm") or {}).get("enabled", True)
-    return run_search(config, use_llm=use_llm)
+    return run_search(config, use_llm=use_llm, since=args.since)
 
 
 if __name__ == "__main__":

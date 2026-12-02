@@ -1,0 +1,53 @@
+# Runs the tracker every Monday, writes a briefing, and commits new notes.
+# Add an ANTHROPIC_API_KEY repository secret to use Claude; without it the run
+# falls back to --no-llm. You can also start it by hand from the Actions tab.
+name: Weekly run
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"  # Mondays, 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-run
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Find new talent moves
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            python scripts/tracker.py
+          else
+            echo "No ANTHROPIC_API_KEY secret set, using keyword rules only."
+            python scripts/tracker.py --no-llm
+          fi
+
+      - name: Write the briefing
+        run: python scripts/tracker.py --briefing
+
+      - name: Commit new notes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Notes
+          if git diff --cached --quiet; then
+            echo "No new notes this week."
+          else
+            git commit -m "chore: weekly talent tracker run"
+            git push
+          fi

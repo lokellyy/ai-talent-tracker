@@ -88,3 +88,11 @@ def test_note_without_date_is_skipped(tmp_path):
     assert read_move(note) is None
     note.write_text("no frontmatter at all", encoding="utf-8")
     assert read_move(note) is None
+
+
+def test_briefing_since(notes, config):
+    add(notes, config, "u1", date="2026-11-19")
+    add(notes, config, "old", date="2025-01-06", person="Old Timer")
+    text = build_briefing(notes, today=TODAY, since=date(2025, 1, 1)).read_text(encoding="utf-8")
+    assert "period_start: 2025-01-01" in text
+    assert "2 moves tracked" in text

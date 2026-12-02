@@ -28,6 +28,8 @@ class MoveRecord:
     to_company: str | None = None
     new_title: str | None = None
     move_type: str | None = None
+    source: str | None = None
+    confidence: float | None = None
 
     @property
     def link(self) -> str:
@@ -75,6 +77,8 @@ def read_move(path: Path) -> MoveRecord | None:
         to_company=_link_target(meta.get("to_company")),
         new_title=new_title,
         move_type=move_type,
+        source=meta.get("source"),
+        confidence=meta.get("confidence"),
     )
 
 
