@@ -10,7 +10,8 @@ Built for venture investors: when senior researchers leave a lab, it often comes
 - Asks Claude to read each likely story and pull out who moved, from where, to where, and their new title. Stories that are not a real move are dropped.
 - Without an API key, `--no-llm` falls back to keyword rules
 - Scores each move high, medium, or low based on title and company rules
-- Writes one Markdown note per move into `Notes/`, with no duplicates
+- Writes one Markdown note per move into `Notes/`, with no duplicates. Each note links the person and both companies, for example `[[Person - Jane Doe]] moved from [[Company - OpenAI]] to [[Company - Anthropic]]`
+- Creates a Person and Company note the first time it sees a name. If the note already exists, it adds one line under a `## Moves` heading and leaves the rest of your writing alone
 - Builds a weekly briefing in `Notes/Briefings/`
 
 ## Quick start
@@ -35,6 +36,7 @@ Everything lives in `config.yaml`:
 - `search.queries`: what to search for
 - `watchlist.companies`: companies that always count
 - `llm`: turn Claude on or off, pick the model (default `claude-sonnet-5-5`), and set the minimum confidence
+- `entity_aliases`: other names for the same company
 - `signal_rules`: which titles and companies mean high or low signal
 
 ## Note types
@@ -43,14 +45,17 @@ Everything lives in `config.yaml`:
 |---|---|---|
 | Person | `Person - Full Name.md` | `Person - Ilya Sutskever.md` |
 | Company | `Company - Name.md` | `Company - SSI.md` |
-| Move | `Move - YYYY-MM - Description.md` | `Move - 2024-05 - Ilya Sutskever Leaves OpenAI to Found SSI.md` |
+| Move | `Move - YYYY-MM-DD - Person - From to To.md` | `Move - 2024-08-05 - John Schulman - OpenAI to Anthropic.md` |
 | Domain | `Domain - Name.md` | `Domain - AI Safety.md` |
 
-Notes link with `[[wikilinks]]`, which is what draws the graph. The `Notes/` folder includes sample notes so the graph has something to show.
+Notes link with `[[wikilinks]]`, which is what draws the graph. The `Notes/` folder includes sample notes so the graph has something to show. Some older sample notes use the `YYYY-MM` form; the tracker reads both.
+
+In `--no-llm` mode the tracker does not know who moved, so the Move note is named after the headline and its Links section is left for you to fill in.
+
+If the news uses different names for one company (say "DeepMind" and "Google DeepMind"), add them under `entity_aliases` in `config.yaml` so they share one note.
 
 ## Roadmap
 
-- Pull the person, old company, new company, and role out of each article automatically, and create or update the Person and Company notes
 - Tests and a scheduled weekly run
 - Export to CSV or a simple dashboard for people who do not use Obsidian
 

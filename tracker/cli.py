@@ -61,7 +61,7 @@ def run_search(config: dict, use_llm: bool = True, client=None) -> int:
             duplicate += 1
             continue
 
-        move_date = None
+        extraction = None
         if use_llm:
             try:
                 extraction = extract_move(article, config, client)
@@ -77,12 +77,12 @@ def run_search(config: dict, use_llm: bool = True, client=None) -> int:
                 rejected += 1
                 rejected_urls.add(url)
                 continue
-            move_date = extraction.date
 
         signal = score_signal(text, config)
         try:
-            if create_move_note(article, signal, notes, seen, move_date=move_date):
-                print(f"  {SIGNAL_EMOJI.get(signal, '⚪')}  {article.get('title', '')[:72]}")
+            path = create_move_note(article, signal, notes, seen, extraction=extraction, config=config)
+            if path:
+                print(f"  {SIGNAL_EMOJI.get(signal, '⚪')}  {path.stem[7:][:72]}")
                 created += 1
             else:
                 duplicate += 1

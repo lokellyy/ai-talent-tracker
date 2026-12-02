@@ -60,6 +60,17 @@ watchlist:
     - Imbue
     - Adept
 
+entity_aliases:
+  # Different names for the same company, so they share one Company note.
+  # Left side: a name that shows up in the news. Right side: the note name to use.
+  companies:
+    DeepMind: Google DeepMind
+    Safe Superintelligence: SSI
+    Safe Superintelligence Inc.: SSI
+    Thinking Machines: Thinking Machines Lab
+    Meta: Meta AI
+    Facebook AI Research: Meta AI
+
 signal_rules:
   # These title keywords mark a move as HIGH SIGNAL (senior/founding roles)
   high_titles:
