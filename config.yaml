@@ -4,6 +4,10 @@
 # No need to touch any scripts — everything is controlled here.
 # ══════════════════════════════════════════════════════════════
 
+paths:
+  # Folder (relative to this file's folder) where notes are written.
+  notes: Notes
+
 search:
   # These queries run every time you run: python scripts/tracker.py
   # Add, remove, or edit any of these freely.

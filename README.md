@@ -15,7 +15,7 @@ Built for venture investors: when senior researchers leave a lab, it often comes
 ## Quick start
 
 ```bash
-pip install -r scripts/requirements.txt
+pip install -r requirements.txt
 python scripts/tracker.py              # find new talent moves
 python scripts/tracker.py --briefing   # write this week's briefing
 ```
