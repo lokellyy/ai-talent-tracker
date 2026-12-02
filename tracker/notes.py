@@ -3,10 +3,77 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
+from dateutil import parser as date_parser
+
 SIGNAL_EMOJI = {"high": "🔴", "medium": "🟡", "low": "🟢"}
+INDEX_FILE = Path(".tracker") / "seen_urls.txt"
+
+
+def parse_date(raw, today: date | None = None) -> date:
+    """Turn whatever date a search result has into a `date`, or fall back to today.
+
+    Handles ISO strings, "Nov 20, 2026", epoch seconds, and datetime objects.
+    Junk like "Opinion15" falls back to today instead of ending up in a filename.
+    """
+    fallback = today or date.today()
+    if raw is None or raw == "":
+        return fallback
+    if isinstance(raw, datetime):
+        return raw.date()
+    if isinstance(raw, date):
+        return raw
+    if isinstance(raw, (int, float)):
+        try:
+            return datetime.fromtimestamp(raw, tz=timezone.utc).date()
+        except (OverflowError, OSError, ValueError):
+            return fallback
+    try:
+        parsed = date_parser.parse(str(raw).strip())
+    except (ValueError, OverflowError, TypeError):
+        return fallback
+    # A bare "15" parses as the 15th of this month; require a real year.
+    if not re.search(r"\d{4}", str(raw)):
+        return fallback
+    return parsed.date()
+
+
+class SeenUrls:
+    """Index of article URLs that already have a Move note.
+
+    Stored as one URL per line in `<notes>/.tracker/seen_urls.txt` (Obsidian
+    ignores dot folders). If the file is missing it is rebuilt once from the
+    `source:` lines of existing Move notes.
+    """
+
+    def __init__(self, notes: Path):
+        self.path = notes / INDEX_FILE
+        if self.path.exists():
+            self.urls = {u for u in self.path.read_text(encoding="utf-8").splitlines() if u}
+        else:
+            self.urls = set()
+            for f in notes.glob("Move - *.md"):
+                m = re.search(r'^source:\s*"?([^"\n]+)"?\s*$', f.read_text(encoding="utf-8"), re.M)
+                if m:
+                    self.urls.add(m.group(1).strip())
+            if self.urls:
+                self._save()
+
+    def __contains__(self, url: str) -> bool:
+        return bool(url) and url in self.urls
+
+    def add(self, url: str) -> None:
+        if url and url not in self.urls:
+            self.urls.add(url)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.write(url + "\n")
+
+    def _save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text("".join(u + "\n" for u in sorted(self.urls)), encoding="utf-8")
 
 
 def safe_filename(text: str, max_len: int = 50) -> str:
@@ -15,22 +82,15 @@ def safe_filename(text: str, max_len: int = 50) -> str:
     return text[:max_len]
 
 
-def note_already_exists(url: str, notes: Path) -> bool:
-    """Avoid duplicate notes by checking existing Move notes for the URL."""
-    if not url:
-        return False
-    return any(url in f.read_text(encoding="utf-8") for f in notes.glob("Move - *.md"))
-
-
-def create_move_note(article: dict, signal: str, notes: Path) -> Path | None:
-    """Write a Move note. Returns its path, or None if it already existed."""
+def create_move_note(article: dict, signal: str, notes: Path, seen: SeenUrls | None = None) -> Path | None:
+    """Write a Move note. Returns its path, or None if the URL was already seen."""
     title = article.get("title", "Unknown")
     body = article.get("body") or article.get("snippet") or ""
     url = article.get("url") or article.get("href") or ""
-    raw_date = article.get("date") or article.get("published") or str(date.today())
-    date_str = str(raw_date)[:10]
+    date_str = parse_date(article.get("date") or article.get("published")).isoformat()
 
-    if note_already_exists(url, notes):
+    seen = seen if seen is not None else SeenUrls(notes)
+    if url in seen:
         return None
 
     path = notes / f"Move - {date_str} - {safe_filename(title)}.md"
@@ -66,4 +126,5 @@ tags: [type/move, signal/{signal}]
 """,
         encoding="utf-8",
     )
+    seen.add(url)
     return path

@@ -7,8 +7,8 @@ import sys
 
 from .briefing import build_briefing
 from .config import load_config, notes_dir
-from .filter import article_text, mentions_move, score_signal
-from .notes import SIGNAL_EMOJI, create_move_note
+from .filter import article_text, is_talent_move, score_signal
+from .notes import SIGNAL_EMOJI, SeenUrls, create_move_note
 from .search import search_articles
 
 
@@ -32,14 +32,15 @@ def run_search(config: dict) -> int:
         print("    Try running again. DuckDuckGo occasionally rate-limits requests.\n")
         return 0
 
+    seen = SeenUrls(notes)
     created = duplicate = 0
     for article in articles:
         text = article_text(article)
-        if not mentions_move(text):
+        if not is_talent_move(text, config):
             continue
         signal = score_signal(text, config)
         try:
-            if create_move_note(article, signal, notes):
+            if create_move_note(article, signal, notes, seen):
                 print(f"  {SIGNAL_EMOJI.get(signal, '⚪')}  {article.get('title', '')[:72]}")
                 created += 1
             else:
