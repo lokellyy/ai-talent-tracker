@@ -1,0 +1,11 @@
+# Obsidian per-device state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store

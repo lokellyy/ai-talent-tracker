@@ -1,0 +1,7 @@
+{
+  "promptDelete": true,
+  "trashOption": "system",
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "Notes"
+}

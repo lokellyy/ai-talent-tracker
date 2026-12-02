@@ -1,0 +1,82 @@
+# ══════════════════════════════════════════════════════════════
+# AI Talent Tracker — Configuration
+# Edit this file to change what you're tracking.
+# No need to touch any scripts — everything is controlled here.
+# ══════════════════════════════════════════════════════════════
+
+search:
+  # These queries run every time you run: python scripts/tracker.py
+  # Add, remove, or edit any of these freely.
+  queries:
+    - "AI researcher joins"
+    - "hired as head of AI"
+    - "OpenAI researcher leaves"
+    - "DeepMind researcher joins"
+    - "Anthropic hires"
+    - "AI scientist appointed"
+    - "machine learning engineer hired"
+    - "AI startup founder"
+    - "named chief AI officer"
+    - "AI lab co-founder"
+    - "leaves OpenAI"
+    - "leaves Google DeepMind"
+    - "AI researcher departure"
+
+watchlist:
+  # Companies whose moves are always worth tracking
+  companies:
+    - OpenAI
+    - Anthropic
+    - DeepMind
+    - Google DeepMind
+    - Meta AI
+    - Microsoft Research
+    - xAI
+    - Mistral
+    - Cohere
+    - SSI
+    - Thinking Machines
+    - ElevenLabs
+    - Perplexity
+    - Runway
+    - Stability AI
+    - Inflection AI
+    - Character AI
+    - Imbue
+    - Adept
+
+signal_rules:
+  # These title keywords mark a move as HIGH SIGNAL (senior/founding roles)
+  high_titles:
+    - VP
+    - Vice President
+    - Director
+    - Chief
+    - Head of Research
+    - Head of AI
+    - Founder
+    - Co-Founder
+    - Co-founder
+    - Partner
+    - President
+    - Principal Researcher
+    - Distinguished Scientist
+    - Research Lead
+    - General Partner
+
+  # Moves involving these companies are weighted higher
+  high_companies:
+    - OpenAI
+    - Anthropic
+    - DeepMind
+    - Google Brain
+    - Meta AI
+    - Turing Award
+
+  # These title keywords reduce signal score (more junior roles)
+  low_titles:
+    - Intern
+    - Associate
+    - Junior
+    - Assistant
+    - Contractor
