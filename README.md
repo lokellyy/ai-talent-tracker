@@ -7,7 +7,8 @@ Built for venture investors: when senior researchers leave a lab, it often comes
 ## What it does today
 
 - Searches the news (DuckDuckGo) using the queries in `config.yaml`
-- Keeps stories that look like a person moving roles
+- Asks Claude to read each likely story and pull out who moved, from where, to where, and their new title. Stories that are not a real move are dropped.
+- Without an API key, `--no-llm` falls back to keyword rules
 - Scores each move high, medium, or low based on title and company rules
 - Writes one Markdown note per move into `Notes/`, with no duplicates
 - Builds a weekly briefing in `Notes/Briefings/`
@@ -15,10 +16,15 @@ Built for venture investors: when senior researchers leave a lab, it often comes
 ## Quick start
 
 ```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env                   # then paste your Anthropic API key into .env
 python scripts/tracker.py              # find new talent moves
+python scripts/tracker.py --no-llm     # same, keyword rules only (no key needed)
 python scripts/tracker.py --briefing   # write this week's briefing
 ```
+
+Your key stays in `.env`, which git ignores. Never put it in `config.yaml`.
 
 Then open this folder in Obsidian ("Open folder as vault") and switch to Graph View.
 
@@ -28,6 +34,7 @@ Everything lives in `config.yaml`:
 
 - `search.queries`: what to search for
 - `watchlist.companies`: companies that always count
+- `llm`: turn Claude on or off, pick the model (default `claude-sonnet-5-5`), and set the minimum confidence
 - `signal_rules`: which titles and companies mean high or low signal
 
 ## Note types
@@ -44,11 +51,9 @@ Notes link with `[[wikilinks]]`, which is what draws the graph. The `Notes/` fol
 ## Roadmap
 
 - Pull the person, old company, new company, and role out of each article automatically, and create or update the Person and Company notes
-- Tighter filtering so general AI news does not get saved as a move
-- Better date handling
 - Tests and a scheduled weekly run
 - Export to CSV or a simple dashboard for people who do not use Obsidian
 
 ## Tech
 
-Python 3, `ddgs`, `pyyaml`, Obsidian.
+Python 3.10+, `ddgs`, `anthropic`, `pyyaml`, `python-dateutil`, Obsidian.

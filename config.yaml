@@ -8,6 +8,17 @@ paths:
   # Folder (relative to this file's folder) where notes are written.
   notes: Notes
 
+llm:
+  # Claude reads each candidate article and pulls out who moved, from where,
+  # to where, and their new title. Needs ANTHROPIC_API_KEY (see .env.example).
+  # Set enabled to false, or run with --no-llm, to use keyword rules only.
+  enabled: true
+  model: claude-sonnet-5-5
+  # How hard the model thinks: low, medium, or high. Low is plenty for headlines.
+  effort: low
+  # Articles below this confidence (0 to 1) are not saved.
+  min_confidence: 0.6
+
 search:
   # These queries run every time you run: python scripts/tracker.py
   # Add, remove, or edit any of these freely.

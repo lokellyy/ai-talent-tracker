@@ -9,7 +9,7 @@ from pathlib import Path
 from dateutil import parser as date_parser
 
 SIGNAL_EMOJI = {"high": "🔴", "medium": "🟡", "low": "🟢"}
-INDEX_FILE = Path(".tracker") / "seen_urls.txt"
+INDEX_DIR = Path(".tracker")
 
 
 def parse_date(raw, today: date | None = None) -> date:
@@ -46,12 +46,17 @@ class SeenUrls:
     Stored as one URL per line in `<notes>/.tracker/seen_urls.txt` (Obsidian
     ignores dot folders). If the file is missing it is rebuilt once from the
     `source:` lines of existing Move notes.
+
+    A second index (`rejected_urls.txt`) remembers articles the LLM said were not
+    moves, so they are not sent to the API again on the next run.
     """
 
-    def __init__(self, notes: Path):
-        self.path = notes / INDEX_FILE
+    def __init__(self, notes: Path, name: str = "seen_urls.txt", rebuild: bool = True):
+        self.path = notes / INDEX_DIR / name
         if self.path.exists():
             self.urls = {u for u in self.path.read_text(encoding="utf-8").splitlines() if u}
+        elif not rebuild:
+            self.urls = set()
         else:
             self.urls = set()
             for f in notes.glob("Move - *.md"):
@@ -82,12 +87,21 @@ def safe_filename(text: str, max_len: int = 50) -> str:
     return text[:max_len]
 
 
-def create_move_note(article: dict, signal: str, notes: Path, seen: SeenUrls | None = None) -> Path | None:
-    """Write a Move note. Returns its path, or None if the URL was already seen."""
+def create_move_note(
+    article: dict,
+    signal: str,
+    notes: Path,
+    seen: SeenUrls | None = None,
+    move_date: str | None = None,
+) -> Path | None:
+    """Write a Move note. Returns its path, or None if the URL was already seen.
+
+    `move_date` (for example from the LLM) wins over the article's publish date.
+    """
     title = article.get("title", "Unknown")
     body = article.get("body") or article.get("snippet") or ""
     url = article.get("url") or article.get("href") or ""
-    date_str = parse_date(article.get("date") or article.get("published")).isoformat()
+    date_str = parse_date(move_date or article.get("date") or article.get("published")).isoformat()
 
     seen = seen if seen is not None else SeenUrls(notes)
     if url in seen:
