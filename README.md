@@ -1,8 +1,36 @@
 # AI Talent Tracker
 
-Track who is moving where in AI. The tracker scans news for hiring and departure stories at AI labs and startups, scores each move by how much it matters, and writes everything into an Obsidian vault so you can see the talent map as a graph.
+Track who is moving where in AI. The tracker scans news for hiring and departure stories at AI labs and startups, uses Claude to pull out who moved and where, scores each move by how much it matters, and writes everything into an Obsidian vault so you can see the talent map as a graph.
 
 Built for venture investors: when senior researchers leave a lab, it often comes before a new company, a funding round, or an acquisition.
+
+![Talent flow drawn from the sample vault](docs/talent-flow.svg)
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[News search<br/>DuckDuckGo] --> B[Keyword<br/>pre-filter]
+    B --> C[Claude extracts<br/>person, from, to, title]
+    C --> D[Signal score<br/>high / medium / low]
+    D --> E[Obsidian notes<br/>Move, Person, Company]
+    E --> F[Weekly briefing]
+```
+
+## Sample briefing
+
+This is real output from `python scripts/tracker.py --briefing --since 2024-01-01` on the sample notes in this repo (trimmed):
+
+> **8 moves tracked, 3 high signal, 2 new companies founded.** Biggest net gain: Thinking Machines Lab. Biggest net loss: OpenAI.
+>
+> | Company | Gained | Lost | Net |
+> |---|---|---|---|
+> | Anthropic | 1 | 0 | +1 |
+> | SSI | 1 | 0 | +1 |
+> | Thinking Machines Lab | 1 | 0 | +1 |
+> | OpenAI | 0 | 3 | -3 |
+>
+> **New companies founded:** Thinking Machines Lab (Mira Murati, ex-OpenAI), SSI (Ilya Sutskever, ex-OpenAI)
 
 ## What it does today
 
@@ -89,12 +117,20 @@ Code layout:
 | `tracker/export.py` | CSV export |
 | `tracker/cli.py` | Command line options |
 | `scripts/tracker.py` | Small wrapper so `python scripts/tracker.py` works |
+| `docs/make_flow_svg.py` | Redraws the talent flow picture at the top of this README |
 
 ## Roadmap
 
 - A simple dashboard for people who do not use Obsidian
 - Tag each move with a research domain (safety, robotics, and so on) so the Domain notes fill in too
 
-## Tech
+## Tech stack
 
-Python 3.10+, `ddgs`, `anthropic`, `pyyaml`, `python-dateutil`, Obsidian.
+| Part | Tool |
+|---|---|
+| Language | Python 3.10+ |
+| Entity extraction | Claude via the `anthropic` SDK |
+| News search | `ddgs` (DuckDuckGo) |
+| Config and notes | `pyyaml`, `python-dateutil`, Markdown with YAML frontmatter |
+| Knowledge graph | Obsidian (wikilinks and Graph View) |
+| Tests and automation | `pytest`, GitHub Actions (tests on every push, optional weekly run) |
